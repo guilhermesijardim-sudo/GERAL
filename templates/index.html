@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Ads · Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg0:   #050505;
+      --bg1:   #0b0b0b;
+      --bg2:   #111111;
+      --bg3:   #171717;
+      --bg4:   #1e1e1e;
+
+      --gold:        #FFD700;
+      --gold-dim:    #C9A800;
+      --gold-muted:  #6B5800;
+      --gold-glow:   rgba(255,215,0,.10);
+      --gold-glow2:  rgba(255,215,0,.22);
+
+      --text0: #F2F2F2;
+      --text1: #A0A0A0;
+      --text2: #555555;
+
+      --border0: #181818;
+      --border1: #262626;
+      --border2: #333333;
+
+      --danger:     #E03535;
+      --danger-bg:  rgba(224,53,53,.12);
+      --warning:    #FF8C00;
+      --warning-bg: rgba(255,140,0,.12);
+      --ok:         #22AA55;
+      --ok-bg:      rgba(34,170,85,.12);
+
+      --radius: 6px;
+      --font-head: 'Rajdhani', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    /* ─── RESET ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg0);
+      color: var(--text0);
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ─── SCROLLBAR ──────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg1); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    header {
+      background: var(--bg1);
+      border-bottom: 1px solid var(--border0);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Batman SVG icon */
+    .bat-svg {
+      width: 42px;
+      height: 26px;
+      color: var(--gold);
+      filter: drop-shadow(0 0 6px var(--gold-glow2));
+    }
+
+    .logo-text h1 {
+      font-family: var(--font-head);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .logo-text p {
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #last-updated {
+      font-size: 10px;
+      color: var(--text2);
+      letter-spacing: 0.5px;
+    }
+
+    /* Auto-refresh countdown */
+    #refresh-timer {
+      font-size: 10px;
+      color: var(--text2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text1);
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 11px;
+      font-family: var(--font-body);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: border-color .2s, color .2s;
+    }
+
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .btn.loading .spin { animation: spin .8s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── MAIN ───────────────────────────────────────────────── */
+    main { padding: 28px 32px 48px; max-width: 1680px; margin: 0 auto; }
+
+    /* ─── SECTION LABEL ──────────────────────────────────────── */
+    .section-label {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border0);
+    }
+
+    /* ─── KPI SUMMARY ────────────────────────────────────────── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .kpi {
+      background: var(--bg2);
+      border: 1px solid var(--border0);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .25s;
+    }
+
+    .kpi::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s ease;
+    }
+
+    .kpi:hover { border-color: var(--border2); }
+    .kpi:hover::after { transform: scaleX(1); }
+
+    .kpi-label {
+      font-size: 9px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text0);
+    }
+
+    .kpi-val.accent { color: var(--gold); }
+
+    .kpi-meta {
+      font-size: 10px;
+      color: var(--text2);
+      margin-top: 5px;
+    }
+
+    /* Manual budget card */
+    .kpi.editable { border-color: var(--gold-muted); }
+    .kpi.editable::after { transform: scaleX(0.4); }
+
+    .manual-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    input.budget-input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border1);
+      border-radius: 4px;
+      color: var(--gold);
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 700;
+      padding: 3px 8px;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      transition: border-color .2s;
+    }
+
+    input.budget-input:focus { border-color: var(--gold); }
+
+    .btn-save {
+      background: var(--gold);
+      border: none;
+      border-radius: 4px;
+      color: #000;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--font-body);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity .2s;
+    }
+
+    .btn-save:hover { opacity: .85; }
+
+    /* ─── PROJECTS GRID ──────────────────────────────────────── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(370px, 1fr));
+      gap: 16px;
+    }
+
+    /* ─── PROJECT CARD ───────────────────────────────────────── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border0);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .25s, box-shadow .25s;
+    }
+
+    .card:hover {
+      border-color: var(--gold-dim);
+      box-shadow: 0 0 28px var(--gold-glow);
+    }
+
+    .card.alert-danger { border-color: var(--danger); box-shadow: 0 0 18px var(--danger-bg); }
+    .card.alert-warning { border-color: var(--warning); }
+
+    /* Card header */
+    .card-head {
+      background: var(--bg3);
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border0);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-name {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .badge {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .badge.active   { background: var(--ok-bg);      color: var(--ok);      }
+    .badge.inactive { background: var(--danger-bg);  color: var(--danger);  }
+    .badge.pending  { background: var(--warning-bg); color: var(--warning); }
+
+    /* Card body */
+    .card-body { padding: 16px 18px; flex: 1; }
+
+    /* 2×2 metric tiles */
+    .tiles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tile {
+      background: var(--bg3);
+      border: 1px solid var(--border0);
+      border-radius: 5px;
+      padding: 11px 13px;
+    }
+
+    .tile-label {
+      font-size: 8px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 5px;
+    }
+
+    .tile-val {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tile-val.c-gold    { color: var(--gold);    }
+    .tile-val.c-ok      { color: var(--ok);      }
+    .tile-val.c-warning { color: var(--warning); }
+    .tile-val.c-danger  { color: var(--danger);  }
+    .tile-val.c-muted   { color: var(--text2); font-size: 15px; }
+
+    .tile-sub {
+      font-size: 9px;
+      color: var(--text2);
+      margin-top: 3px;
+    }
+
+    /* Trend indicator */
+    .trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .trend.up   { color: var(--danger);  }  /* CPL went up = bad */
+    .trend.down { color: var(--ok);      }  /* CPL went down = good */
+
+    /* Monthly spend bar */
+    .bar-wrap { margin-bottom: 14px; }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .bar-label {
+      font-size: 9px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .bar-value {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .progress {
+      height: 3px;
+      background: var(--bg4);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-muted), var(--gold));
+      border-radius: 2px;
+      transition: width .5s ease;
+    }
+
+    /* CPL Evolution chart */
+    .chart-wrap {
+      border-top: 1px solid var(--border0);
+      padding-top: 13px;
+    }
+
+    .chart-label {
+      font-size: 8px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 96px;
+    }
+
+    /* Card footer row */
+    .card-foot {
+      background: var(--bg3);
+      border-top: 1px solid var(--border0);
+      padding: 10px 18px;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .foot-item { display: flex; flex-direction: column; }
+
+    .foot-label {
+      font-size: 8px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .foot-val {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text1);
+    }
+
+    /* ─── ERROR BOX ──────────────────────────────────────────── */
+    .error-box {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      color: var(--danger);
+      font-size: 12px;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .error-box strong { display: block; margin-bottom: 6px; font-size: 13px; }
+
+    /* ─── EMPTY STATE ─────────────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text2);
+    }
+
+    /* ─── LOADING OVERLAY ────────────────────────────────────── */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    #overlay.hidden { display: none; }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--border1);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .75s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    .overlay-text {
+      font-family: var(--font-head);
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text1);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 800px) {
+      main { padding: 16px; }
+      header { padding: 0 16px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="overlay">
+  <div class="spinner"></div>
+  <p class="overlay-text">Carregando dados</p>
+</div>
+
+<!-- ─── HEADER ─────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <!-- Batman bat SVG -->
+    <svg class="bat-svg" viewBox="0 0 100 58" xmlns="http://www.w3.org/2000/svg">
+      <path fill="currentColor" d="
+        M50 54
+        C43 54, 35 49, 27 42
+        C20 36, 12 32, 4 37
+        C8 31, 12 25, 10 18
+        C6 22, 3 27, 0 24
+        C4 17, 12 8, 20 5
+        C27 2, 35 5, 41 3
+        C44 1, 47 2, 50 2
+        C53 2, 56 1, 59 3
+        C65 5, 73 2, 80 5
+        C88 8, 96 17, 100 24
+        C97 27, 94 22, 90 18
+        C88 25, 92 31, 96 37
+        C88 32, 80 36, 73 42
+        C65 49, 57 54, 50 54 Z
+        M50 54 L44 46 L56 46 Z
+      "/>
+    </svg>
+    <div class="logo-text">
+      <h1>Meta Ads · Command Center</h1>
+      <p>Performance Intelligence Dashboard</p>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <span id="last-updated">—</span>
+    <span id="refresh-timer"></span>
+    <button class="btn" id="btn-refresh" onclick="loadData()">
+      <svg class="spin" width="12" height="12" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.5">
+        <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+      Atualizar
+    </button>
+  </div>
+</header>
+
+<!-- ─── MAIN ──────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- ── GENERAL SUMMARY ────────────────────────────────────── -->
+  <div class="section-label">Visão Geral</div>
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <!-- ── PROJECTS ───────────────────────────────────────────── -->
+  <div class="section-label">Projetos</div>
+  <div id="error-container"></div>
+  <div class="projects-grid" id="projects-grid"></div>
+
+</main>
+
+<script>
+/* ================================================================
+   CONFIG
+================================================================ */
+const REFRESH_MS  = 5 * 60 * 1000;   // 5 minutes
+const charts      = {};
+let   refreshTimer;
+let   countdownInterval;
+
+/* ================================================================
+   FORMAT HELPERS
+================================================================ */
+function fmtCurrency(val, currency = 'BRL') {
+  if (val === null || val === undefined) return '—';
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency', currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(val);
+}
+
+function fmtInt(val) {
+  if (val === null || val === undefined) return '—';
+  return new Intl.NumberFormat('pt-BR').format(val);
+}
+
+function fmtDays(days) {
+  if (days === null || days === undefined) return { label: '—', cls: '' };
+  if (days < 1)  return { label: '< 1 dia',             cls: 'c-danger'  };
+  if (days < 3)  return { label: `${days.toFixed(1)} dias`, cls: 'c-danger'  };
+  if (days < 7)  return { label: `${days.toFixed(1)} dias`, cls: 'c-warning' };
+  return           { label: `${Math.round(days)} dias`,     cls: 'c-ok'     };
+}
+
+function cardAlertClass(p) {
+  if (!p.is_active || p.days_remaining === null) return '';
+  if (p.days_remaining < 3) return 'alert-danger';
+  if (p.days_remaining < 7) return 'alert-warning';
+  return '';
+}
+
+function badgeHtml(p) {
+  const cls = p.is_active ? 'active'
+            : p.status === 'PENDENTE' ? 'pending'
+            : 'inactive';
+  return `<span class="badge ${cls}">${p.status}</span>`;
+}
+
+function cplColor(val) {
+  if (!val) return 'c-muted';
+  if (val < 25)  return 'c-ok';
+  if (val < 60)  return 'c-gold';
+  return 'c-warning';
+}
+
+function trendHtml(trend) {
+  if (trend === null || trend === undefined) return '';
+  const dir = trend > 0 ? 'up' : 'down';
+  const arrow = trend > 0 ? '▲' : '▼';
+  return `<span class="trend ${dir}">${arrow} ${Math.abs(trend)}%</span>`;
+}
+
+/* ================================================================
+   RENDER KPI ROW
+================================================================ */
+function renderKPIs(summary) {
+  const total = summary.total_spend_month + (parseFloat(summary.manual_budget) || 0);
+
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Projetos Ativos</div>
+      <div class="kpi-val accent">${summary.active_projects}</div>
+      <div class="kpi-meta">de ${summary.total_projects} conta${summary.total_projects !== 1 ? 's' : ''}</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Investimento Mensal (Meta)</div>
+      <div class="kpi-val">${fmtCurrency(summary.total_spend_month)}</div>
+      <div class="kpi-meta">mês corrente · todas as contas</div>
+    </div>
+
+    <div class="kpi editable">
+      <div class="kpi-label">Verba Gerenciada Total ✎</div>
+      <div class="manual-row">
+        <input
+          class="budget-input"
+          id="budget-input"
+          type="number"
+          min="0"
+          step="500"
+          value="${summary.manual_budget || 0}"
+          placeholder="0"
+        />
+        <button class="btn-save" onclick="saveManualBudget()">Salvar</button>
+      </div>
+      <div class="kpi-meta">Total em mídia: ${fmtCurrency(total)}</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">CPL Médio (7 dias)</div>
+      <div class="kpi-val">${summary.avg_cpl ? fmtCurrency(summary.avg_cpl) : '—'}</div>
+      <div class="kpi-meta">custo médio por lead</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Leads Gerados (7 dias)</div>
+      <div class="kpi-val accent">${fmtInt(summary.total_leads_7d)}</div>
+      <div class="kpi-meta">soma de todas as contas</div>
+    </div>
+  `;
+
+  // Enter key saves budget
+  document.getElementById('budget-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveManualBudget();
+  });
+}
+
+/* ================================================================
+   RENDER PROJECT CARDS
+================================================================ */
+function renderProjects(projects) {
+  const grid = document.getElementById('projects-grid');
+
+  if (!projects?.length) {
+    grid.innerHTML = '<div class="empty"><p>Nenhuma conta de anúncio encontrada.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = projects.map((p, i) => {
+    const days    = fmtDays(p.days_remaining);
+    const alert   = cardAlertClass(p);
+    const balCls  = p.balance < 100 ? 'c-danger' : p.balance < 500 ? 'c-warning' : 'c-gold';
+
+    // Estimate % of monthly budget used (30-day projection from daily rate)
+    const projected30 = (p.daily_rate || 0) * 30;
+    const pct = projected30 > 0
+      ? Math.min((p.spend_month / projected30) * 100, 100).toFixed(0)
+      : 0;
+
+    return `
+      <div class="card ${alert}" id="card-${i}">
+
+        <!-- head -->
+        <div class="card-head">
+          <span class="card-name" title="${p.name}">${p.name}</span>
+          ${badgeHtml(p)}
+        </div>
+
+        <!-- body -->
+        <div class="card-body">
+
+          <!-- 2×2 tiles -->
+          <div class="tiles">
+
+            <div class="tile">
+              <div class="tile-label">Saldo Disponível</div>
+              <div class="tile-val ${balCls}">${fmtCurrency(p.balance, p.currency)}</div>
+              <div class="tile-sub">Taxa: ${fmtCurrency(p.daily_rate, p.currency)}/dia</div>
+            </div>
+
+            <div class="tile">
+              <div class="tile-label">CPL (7 dias)</div>
+              <div class="tile-val ${cplColor(p.cpl_7d)}">
+                ${p.cpl_7d ? fmtCurrency(p.cpl_7d, p.currency) : '—'}
+                ${trendHtml(p.cpl_trend)}
+              </div>
+              <div class="tile-sub">${fmtInt(p.leads_7d)} lead${p.leads_7d !== 1 ? 's' : ''}</div>
+            </div>
+
+            <div class="tile">
+              <div class="tile-label">Tempo de Saldo</div>
+              <div class="tile-val ${days.cls || 'c-muted'}">${days.label}</div>
+              <div class="tile-sub">ao ritmo atual</div>
+            </div>
+
+            <div class="tile">
+              <div class="tile-label">Gasto 7 dias</div>
+              <div class="tile-val">${fmtCurrency(p.spend_7d, p.currency)}</div>
+              <div class="tile-sub">Média: ${fmtCurrency(p.daily_rate, p.currency)}/dia</div>
+            </div>
+
+          </div>
+
+          <!-- monthly bar -->
+          <div class="bar-wrap">
+            <div class="bar-header">
+              <span class="bar-label">Verba utilizada no mês</span>
+              <span class="bar-value">${fmtCurrency(p.spend_month, p.currency)}</span>
+            </div>
+            <div class="progress">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="tile-sub" style="margin-top:4px">${pct}% do ritmo projetado para o mês</div>
+          </div>
+
+          <!-- CPL chart -->
+          <div class="chart-wrap">
+            <div class="chart-label">Evolução do CPL · últimos 7 dias</div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-${i}"></canvas>
+            </div>
+          </div>
+
+        </div><!-- /card-body -->
+
+        <!-- footer row -->
+        <div class="card-foot">
+          <div class="foot-item">
+            <span class="foot-label">Impressões</span>
+            <span class="foot-val">${fmtInt(p.impressions_7d)}</span>
+          </div>
+          <div class="foot-item">
+            <span class="foot-label">Cliques</span>
+            <span class="foot-val">${fmtInt(p.clicks_7d)}</span>
+          </div>
+          <div class="foot-item">
+            <span class="foot-label">CTR</span>
+            <span class="foot-val">${p.ctr_7d ? p.ctr_7d.toFixed(2) + '%' : '—'}</span>
+          </div>
+          <div class="foot-item">
+            <span class="foot-label">Moeda</span>
+            <span class="foot-val">${p.currency}</span>
+          </div>
+        </div>
+
+      </div>
+    `;
+  }).join('');
+
+  // Render charts after DOM settles
+  requestAnimationFrame(() => {
+    projects.forEach((p, i) => buildChart(i, p.daily_cpl));
+  });
+}
+
+/* ================================================================
+   CHART
+================================================================ */
+function buildChart(idx, dailyCpl) {
+  const canvas = document.getElementById(`chart-${idx}`);
+  if (!canvas) return;
+
+  if (charts[idx]) charts[idx].destroy();
+
+  const labels = dailyCpl.map(d => {
+    const dt = new Date(d.date + 'T12:00:00');
+    return dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  });
+  const cplVals = dailyCpl.map(d => d.cpl);
+  const spendVals = dailyCpl.map(d => d.spend);
+
+  charts[idx] = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'CPL',
+          data: cplVals,
+          borderColor: '#FFD700',
+          backgroundColor: 'rgba(255,215,0,.07)',
+          borderWidth: 2,
+          pointBackgroundColor: '#FFD700',
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          fill: true,
+          tension: 0.4,
+          spanGaps: true,
+          yAxisID: 'yCPL',
+        },
+        {
+          label: 'Gasto',
+          data: spendVals,
+          borderColor: 'rgba(255,255,255,.15)',
+          borderWidth: 1,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          fill: false,
+          tension: 0.4,
+          spanGaps: true,
+          yAxisID: 'ySpend',
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a1a1a',
+          borderColor: '#2a2a2a',
+          borderWidth: 1,
+          titleColor: '#666',
+          bodyColor: '#E0E0E0',
+          callbacks: {
+            label: ctx => {
+              if (ctx.datasetIndex === 0)
+                return ctx.raw !== null ? `CPL: R$${ctx.raw?.toFixed(2)}` : 'CPL: —';
+              return `Gasto: R$${ctx.raw?.toFixed(2)}`;
+            },
+          },
+        },
+      },
+      scales: {
+        yCPL: {
+          position: 'left',
+          grid: { color: 'rgba(255,255,255,.04)' },
+          ticks: {
+            color: '#444',
+            font: { size: 9 },
+            callback: v => `R$${v}`,
+          },
+          border: { color: 'transparent' },
+        },
+        ySpend: {
+          position: 'right',
+          display: false,
+          grid: { drawOnChartArea: false },
+        },
+        x: {
+          grid: { color: 'rgba(255,255,255,.03)' },
+          ticks: { color: '#444', font: { size: 9 } },
+          border: { color: 'transparent' },
+        },
+      },
+    },
+  });
+}
+
+/* ================================================================
+   LOAD DATA
+================================================================ */
+async function loadData() {
+  const btn = document.getElementById('btn-refresh');
+  btn.classList.add('loading');
+  clearInterval(countdownInterval);
+  document.getElementById('refresh-timer').textContent = '';
+
+  try {
+    const res  = await fetch('/api/data');
+    const data = await res.json();
+
+    if (!data.ok) throw new Error(data.error || 'Erro desconhecido');
+
+    document.getElementById('error-container').innerHTML = '';
+    document.getElementById('last-updated').textContent = `Atualizado: ${data.updated_at}`;
+
+    renderKPIs(data.summary);
+    renderProjects(data.projects);
+
+    startCountdown();
+  } catch (err) {
+    document.getElementById('error-container').innerHTML = `
+      <div class="error-box">
+        <strong>Erro ao carregar dados da Meta Ads API</strong>${err.message}
+      </div>`;
+    console.error(err);
+  } finally {
+    btn.classList.remove('loading');
+    document.getElementById('overlay').classList.add('hidden');
+  }
+}
+
+/* ================================================================
+   COUNTDOWN TO NEXT REFRESH
+================================================================ */
+function startCountdown() {
+  clearTimeout(refreshTimer);
+  clearInterval(countdownInterval);
+
+  let remaining = REFRESH_MS / 1000;
+
+  countdownInterval = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(countdownInterval);
+      document.getElementById('refresh-timer').textContent = '';
+      return;
+    }
+    const m = Math.floor(remaining / 60);
+    const s = String(remaining % 60).padStart(2, '0');
+    document.getElementById('refresh-timer').textContent = `próximo: ${m}:${s}`;
+  }, 1000);
+
+  refreshTimer = setTimeout(() => {
+    loadData();
+  }, REFRESH_MS);
+}
+
+/* ================================================================
+   SAVE MANUAL BUDGET
+================================================================ */
+async function saveManualBudget() {
+  const input = document.getElementById('budget-input');
+  const value = parseFloat(input.value) || 0;
+  try {
+    await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ manual_budget: value }),
+    });
+    loadData();
+  } catch (err) {
+    console.error('Erro ao salvar:', err);
+  }
+}
+
+/* ================================================================
+   INIT
+================================================================ */
+loadData();
+</script>
+</body>
+</html>
