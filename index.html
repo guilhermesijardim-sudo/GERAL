@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formulário de Qualificação - Aquasolo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: cabeçalho em degradê verde→azul com a logo, cartão branco central (760px) sobreposto, 3 etapas. Visual único claro, fiel ao modelo. */
+:root{
+  --green:#15803D; --green-dark:#064E3B; --teal:#0F766E; --blue:#0284C7;
+  --bg:#F1F5F9; --card:#FFFFFF; --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+  --line:#CBD5E1; --line-soft:#E2E8F0; --field:#F8FAFC;
+  --sel-bg:#F0FDF4; --err:#DC2626; --warn-bg:#FFFBEB; --warn-line:#F59E0B; --warn-ink:#92400E;
+  --info-bg:#F0F9FF; --info-line:#7DD3FC; --info-ink:#075985;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.brand-header{background:linear-gradient(120deg,var(--green-dark) 0%,var(--teal) 55%,var(--blue) 100%);color:#fff;text-align:center;
+  padding-block:32px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 16px;border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.25);background:#fff}
+.brand-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.brand-header h1{font-size:clamp(22px,4.5vw,30px);font-weight:800;margin:14px 0 8px;text-wrap:balance;letter-spacing:-.01em}
+.brand-header p{margin:0 auto;max-width:560px;opacity:.92;font-size:15px}
+.form-wrapper{max-width:760px;margin:-72px auto 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.main-card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04);padding:32px}
+#progressContainer{margin-bottom:28px}
+.progress-track{height:8px;background:var(--line-soft);border-radius:999px;overflow:hidden}
+.progress-bar{height:100%;width:33.3%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:999px;transition:width .35s ease}
+.steps{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.step-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--line-soft);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);flex:none}
+.step-label.active{color:var(--green-dark)}
+.step-label.active .step-num{background:var(--green-dark);color:#fff}
+.step-label.done .step-num{background:var(--green);color:#fff}
+.step-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;margin:0 0 24px}
+.step-title svg{color:var(--green);flex:none}
+.q{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line-soft)}
+.q:last-of-type{border-bottom:0}
+.q-label{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.q-help{font-size:13px;color:var(--muted);margin:0 0 12px}
+.req{color:var(--green)}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.options.one{grid-template-columns:minmax(0,1fr)}
+.options.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.radio-pill{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:52px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-weight:600;font-size:14.5px;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
+.radio-pill:hover{border-color:var(--green)}
+.radio-pill input{position:absolute;opacity:0;pointer-events:none}
+.radio-pill small{font-weight:500;font-size:12.5px;color:var(--muted)}
+.radio-pill:has(input:checked){border-color:var(--green);background:var(--sel-bg);box-shadow:0 0 0 2px rgba(21,128,61,.18)}
+.radio-pill:has(input:checked) small{color:var(--green)}
+.radio-pill:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+input[type=text],input[type=tel],input[type=number]{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);margin-top:8px}
+input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(21,128,61,.15);background:#fff}
+.sub{margin-top:14px;padding:16px;border-radius:12px;background:var(--field);border:1px dashed var(--line)}
+.sub .q-label{font-size:14.5px}
+.error{display:none;color:var(--err);font-size:13px;font-weight:500;margin-top:8px}
+.has-error .error{display:block}
+.has-error .radio-pill,.has-error input{border-color:var(--err)}
+.impact-card{margin-top:16px;border-radius:14px;padding:20px;background:linear-gradient(120deg,var(--green-dark),var(--teal));color:#fff}
+.impact-card .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.impact-card .phrase{font-size:19px;font-weight:700;margin:8px 0 6px;text-wrap:balance}
+.impact-card .foot{font-size:12.5px;opacity:.8;margin:0 0 14px}
+.locked{opacity:.38;pointer-events:none;filter:grayscale(.4);user-select:none}
+.water-box{margin-top:16px;border-radius:14px;padding:18px;background:var(--info-bg);border:1px solid var(--info-line);color:var(--info-ink)}
+.water-box h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.water-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.water-grid div{background:#fff;border-radius:10px;padding:10px 12px;min-width:0}
+.water-grid span{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.water-grid strong{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.water-box .premise{font-size:12.5px;margin:10px 0 0}
+.notice{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);font-size:14px}
+.notice strong{display:block;margin-bottom:2px}
+.retention{margin-top:14px;padding:18px;border-radius:14px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink)}
+.retention p{margin:0 0 14px;font-size:15px;line-height:1.55}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:13px 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,filter .15s}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn-primary{background:linear-gradient(90deg,var(--green),var(--teal));color:#fff}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line)}
+.btn-white{background:#fff;color:var(--green-dark)}
+.btn-whats{background:#16A34A;color:#fff}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding-top:20px;border-top:1px solid var(--line-soft)}
+.nav .spacer{flex:1}
+.privacy{font-size:13.5px;color:var(--muted);background:var(--field);border-radius:12px;padding:14px 16px;margin:0 0 22px}
+/* resultado */
+.result-hero{border-radius:16px;padding:28px 20px;text-align:center;color:#fff}
+.t-quente{background:linear-gradient(120deg,#B91C1C,#EA580C)}
+.t-morno{background:linear-gradient(120deg,#B45309,#F59E0B)}
+.t-frio{background:linear-gradient(120deg,#1E3A8A,#0284C7)}
+.temp-badge{display:inline-block;background:rgba(255,255,255,.22);padding:6px 16px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.result-hero h2{font-size:clamp(22px,4.5vw,30px);margin:12px 0 6px;font-weight:800}
+.result-hero .action{font-size:16px;font-weight:500;margin:0 0 14px}
+.result-hero .score{font-size:14px;opacity:.95}
+.result-hero .score b{font-size:26px;font-variant-numeric:tabular-nums}
+.r-section{margin-top:24px}
+.r-section h3{font-size:16px;margin:0 0 12px}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.summary-grid div{background:var(--field);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;min-width:0}
+.summary-grid span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.summary-grid strong{font-size:14px;overflow-wrap:anywhere}
+.score-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:12px;padding:7px 0;font-size:14px}
+.score-row .bar{height:8px;background:var(--line-soft);border-radius:999px;overflow:hidden}
+.score-row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:999px}
+.score-row b{text-align:right;font-variant-numeric:tabular-nums}
+.reco{background:var(--sel-bg);border:1px solid #BBF7D0;color:#14532D;border-radius:12px;padding:16px;font-size:14.5px}
+.result-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:24px}
+.farewell{text-align:center;padding:24px 8px}
+.farewell .ico{width:64px;height:64px;border-radius:50%;background:var(--sel-bg);color:var(--green);display:grid;place-items:center;margin:0 auto 16px}
+.farewell h2{margin:0 0 8px;font-size:24px}
+.farewell p{color:var(--muted);margin:0 0 22px}
+.footer{text-align:center;font-size:12.5px;color:var(--muted);padding-bottom:32px}
+@media (max-width:640px){
+  .main-card{padding:22px 18px;border-radius:16px}
+  .options,.options.three{grid-template-columns:minmax(0,1fr)}
+  .water-grid{grid-template-columns:minmax(0,1fr)}
+  .summary-grid{grid-template-columns:minmax(0,1fr)}
+  .step-label .txt{font-size:12px}
+  .score-row{grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;font-size:13px}
+  .nav .btn{flex:1}
+  .brand-header{padding-block:24px 88px}
+  .logo{width:80px;height:80px}
+}
+@media (max-width:380px){.step-label .txt{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .brand-header{padding-block:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .form-wrapper{margin-top:0}
+  .main-card{box-shadow:none}
+  .result-actions,.footer{display:none}
+  .result-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+
+<header class="brand-header">
+  <img class="logo" src="data:image/jpeg;base64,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" alt="Aquasolo Irrigação">
+  <span class="brand-badge">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0 0 12 0c0-4.7-6-11.3-6-11.3z"/></svg>
+    Aquasolo Irrigação Inteligente
+  </span>
+  <h1>Formulário de Qualificação - Aquasolo</h1>
+  <p>Planejamento técnico e dimensionamento sob medida para sua propriedade</p>
+</header>
+
+<main class="form-wrapper">
+  <div class="main-card">
+
+    <div id="progressContainer">
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="steps">
+        <div class="step-label active" data-step="1"><span class="step-num">1</span><span class="txt">A Propriedade</span></div>
+        <div class="step-label" data-step="2"><span class="step-num">2</span><span class="txt">O Projeto</span></div>
+        <div class="step-label" data-step="3"><span class="step-num">3</span><span class="txt">Seus Dados</span></div>
+      </div>
+    </div>
+
+    <form id="leadForm" novalidate>
+
+      <!-- ETAPA 1 -->
+      <section id="step1" class="step">
+        <h2 class="step-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          Etapa 1: Sobre a Propriedade
+        </h2>
+
+        <div class="q" id="q-atividade">
+          <span class="q-label">1. Qual é a principal atividade da sua propriedade? <span class="req">*</span></span>
+          <p class="q-help">Selecione o foco principal da sua produção atual ou pretendida.</p>
+          <div class="options">
+            <label class="radio-pill"><input type="radio" name="atividade" value="Pecuária">Pecuária</label>
+            <label class="radio-pill"><input type="radio" name="atividade" value="Grãos">Grãos</label>
+            <label class="radio-pill"><input type="radio" name="atividade" value="Produção animal c/ fertirrigação">Produção animal c/ fertirrigação</label>
+            <label class="radio-pill"><input type="radio" name="atividade" value="Feno">Feno</label>
+            <label class="radio-pill"><input type="radio" name="atividade" value="Outras culturas">Outras culturas</label>
+          </div>
+          <div class="error">Selecione a principal atividade da propriedade.</div>
+
+          <div class="impact-card" id="impactCard" hidden>
+            <div class="eyebrow">Potencial de Resultado Aquasolo</div>
+            <div class="phrase" id="impactPhrase"></div>
+            <p class="foot">Projeção com base em projetos implantados de alta tecnologia</p>
+            <button type="button" class="btn btn-white" id="impactContinue">Prosseguir</button>
+          </div>
+
+          <div class="sub" id="sub-pecuaria" hidden>
+            <span class="q-label">Qual o tipo de pecuária? <span class="req">*</span></span>
+            <div class="options">
+              <label class="radio-pill"><input type="radio" name="sub_pecuaria" value="Pecuária de Corte">Pecuária de Corte</label>
+              <label class="radio-pill"><input type="radio" name="sub_pecuaria" value="Pecuária de Leite">Pecuária de Leite</label>
+            </div>
+            <div class="error">Selecione o tipo de pecuária.</div>
+          </div>
+          <div class="sub" id="sub-graos" hidden>
+            <span class="q-label">Qual a cultura de grãos? <span class="req">*</span></span>
+            <div class="options">
+              <label class="radio-pill"><input type="radio" name="sub_graos" value="Soja">Soja</label>
+              <label class="radio-pill"><input type="radio" name="sub_graos" value="Milho">Milho</label>
+            </div>
+            <div class="error">Selecione a cultura de grãos.</div>
+          </div>
+          <div class="sub" id="sub-fertirrigacao" hidden>
+            <span class="q-label">Qual a fonte dos dejetos? <span class="req">*</span></span>
+            <div class="options">
+              <label class="radio-pill"><input type="radio" name="sub_fertirrigacao" value="Suinocultura">Suinocultura</label>
+              <label class="radio-pill"><input type="radio" name="sub_fertirrigacao" value="Bovinocultura">Bovinocultura</label>
+            </div>
+            <div class="error">Selecione a fonte dos dejetos.</div>
+          </div>
+        </div>
+
+        <div id="step1Rest">
+          <div class="q" id="q-tamanho">
+            <label class="q-label" for="tamanho_total">2. Qual o tamanho total da propriedade (em hectares)? <span class="req">*</span></label>
+            <input type="number" id="tamanho_total" name="tamanho_total" min="0" step="0.1" inputmode="decimal" placeholder="Ex.: 120">
+            <div class="error">Informe o tamanho total da propriedade em hectares.</div>
+          </div>
+
+          <div class="q" id="q-posse">
+            <span class="q-label">3. A área pretendida é própria ou arrendada? <span class="req">*</span></span>
+            <div class="options">
+              <label class="radio-pill"><input type="radio" name="posse_area" value="É própria" data-score="15">É própria</label>
+              <label class="radio-pill"><input type="radio" name="posse_area" value="Arrendada (+10 anos)" data-score="12">Arrendada (+10 anos)</label>
+              <label class="radio-pill"><input type="radio" name="posse_area" value="Estou comprando a área" data-score="8">Estou comprando a área</label>
+              <label class="radio-pill"><input type="radio" name="posse_area" value="Arrendada sem contrato" data-score="3">Arrendada sem contrato</label>
+            </div>
+            <div class="error">Selecione a situação da área.</div>
+          </div>
+
+          <div class="q" id="q-hectares">
+            <span class="q-label">4. Quantos hectares você pretende irrigar? <span class="req">*</span></span>
+            <div class="options three">
+              <label class="radio-pill"><input type="radio" name="hectares_faixa" value="5-10" data-score="5">5 a 10 ha</label>
+              <label class="radio-pill"><input type="radio" name="hectares_faixa" value="10-20" data-score="8">10 a 20 ha</label>
+              <label class="radio-pill"><input type="radio" name="hectares_faixa" value="20-30" data-score="11">20 a 30 ha</label>
+              <label class="radio-pill"><input type="radio" name="hectares_faixa" value="30-40" data-score="13">30 a 40 ha</label>
+              <label class="radio-pill"><input type="radio" name="hectares_faixa" value="40+" data-score="15">Acima de 40 ha</label>
+            </div>
+            <div class="error">Selecione a área que pretende irrigar.</div>
+            <div class="sub" id="sub-hectares" hidden>
+              <label class="q-label" for="hectares_exatos">Especifique a área exata a irrigar (hectares) <span class="req">*</span></label>
+              <input type="number" id="hectares_exatos" name="hectares_exatos" min="41" step="1" inputmode="numeric" placeholder="Ex.: 65">
+              <div class="error" id="err-hectares-exatos">Informe uma área acima de 40 ha.</div>
+            </div>
+
+            <div class="water-box" id="waterBox" hidden>
+              <h4>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7s-6 6.6-6 11.3a6 6 0 0 0 12 0c0-4.7-6-11.3-6-11.3z"/></svg>
+                Dimensionamento Hídrico Recomendado
+              </h4>
+              <div class="water-grid">
+                <div><span>Sistema indicado</span><strong id="wSistema">—</strong></div>
+                <div><span>Volume diário</span><strong id="wDia">—</strong></div>
+                <div><span>Volume mensal</span><strong id="wMes">—</strong></div>
+              </div>
+              <p class="premise">Referência: lâmina de 5 mm/dia, equivalente a 50 m³/dia por hectare (aprox. 1.500 m³/mês por hectare).</p>
+            </div>
+          </div>
+
+          <div class="q" id="q-garantia">
+            <span class="q-label">5. Você tem essa garantia de água disponível na propriedade? <span class="req">*</span></span>
+            <div class="options one">
+              <label class="radio-pill"><input type="radio" name="garantia_agua" value="Sim, tenho a vazão garantida" data-score="15">Sim, tenho a vazão garantida</label>
+              <label class="radio-pill"><input type="radio" name="garantia_agua" value="Parcialmente, ainda não medi a vazão com precisão" data-score="8">Parcialmente, ainda não medi a vazão com precisão</label>
+              <label class="radio-pill"><input type="radio" name="garantia_agua" value="Não tenho certeza / preciso de orientação" data-score="0">Não tenho certeza / preciso de orientação</label>
+            </div>
+            <div class="error">Informe se possui a garantia de água.</div>
+          </div>
+
+          <div class="q" id="q-objetivo">
+            <span class="q-label">6. O objetivo do projeto é apenas fertirrigação (distribuição de dejetos)? <span class="req">*</span></span>
+            <div class="options three">
+              <label class="radio-pill"><input type="radio" name="objetivo_fertirrigacao" value="Sim, só fertirrigação">Sim, só fertirrigação</label>
+              <label class="radio-pill"><input type="radio" name="objetivo_fertirrigacao" value="Não, irrigação convencional">Não, irrigação convencional</label>
+              <label class="radio-pill"><input type="radio" name="objetivo_fertirrigacao" value="Os dois">Os dois</label>
+            </div>
+            <div class="error">Selecione o objetivo do projeto.</div>
+          </div>
+
+          <div class="q" id="q-separador">
+            <span class="q-label">7. Você precisa do kit separador de sólidos Aquasolo? <span class="req">*</span></span>
+            <div class="options three">
+              <label class="radio-pill"><input type="radio" name="separador_solidos" value="Sim, preciso">Sim, preciso</label>
+              <label class="radio-pill"><input type="radio" name="separador_solidos" value="Não preciso">Não preciso</label>
+              <label class="radio-pill"><input type="radio" name="separador_solidos" value="Não sei, avaliar">Não sei, avaliar</label>
+            </div>
+            <div class="error">Selecione uma opção.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETAPA 2 -->
+      <section id="step2" class="step" hidden>
+        <h2 class="step-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>
+          Etapa 2: Sobre o Projeto
+        </h2>
+
+        <div class="q" id="q-fonte">
+          <span class="q-label">8. Qual é a sua fonte de água disponível? <span class="req">*</span></span>
+          <div class="options">
+            <label class="radio-pill"><input type="radio" name="fonte_agua" value="Poço artesiano" data-score="15">Poço artesiano<small>Vazão já confirmada</small></label>
+            <label class="radio-pill"><input type="radio" name="fonte_agua" value="Rio ou córrego" data-score="12">Rio ou córrego</label>
+            <label class="radio-pill"><input type="radio" name="fonte_agua" value="Represa ou açude" data-score="12">Represa ou açude</label>
+            <label class="radio-pill"><input type="radio" name="fonte_agua" value="Tenho acesso à água, mas ainda não medi" data-score="6">Tenho acesso à água, mas ainda não medi</label>
+            <label class="radio-pill"><input type="radio" name="fonte_agua" value="Ainda não defini" data-score="0">Ainda não defini</label>
+          </div>
+          <div class="error">Selecione a fonte de água.</div>
+
+          <div class="sub" id="sub-poco" hidden>
+            <span class="q-label">Qual a vazão do poço (m³/hora)? <span class="req">*</span></span>
+            <div class="options three">
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="5 a 10 m³/h">5 a 10 m³/h</label>
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="10 a 20 m³/h">10 a 20 m³/h</label>
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="20 a 30 m³/h">20 a 30 m³/h</label>
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="30 a 40 m³/h">30 a 40 m³/h</label>
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="40 a 50 m³/h">40 a 50 m³/h</label>
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="50 a 60 m³/h">50 a 60 m³/h</label>
+              <label class="radio-pill"><input type="radio" name="vazao_poco" value="Acima de 60 m³/h">Acima de 60 m³/h</label>
+            </div>
+            <div class="error">Selecione a faixa de vazão do poço.</div>
+          </div>
+
+          <div class="sub" id="sub-acude" hidden>
+            <span class="q-label">Qual o tamanho da lâmina de água? <span class="req">*</span></span>
+            <div class="options">
+              <label class="radio-pill"><input type="radio" name="lamina_acude" value="Menor que 1 hectare">Menor que 1 hectare</label>
+              <label class="radio-pill"><input type="radio" name="lamina_acude" value="Maior que 1 hectare">Maior que 1 hectare</label>
+            </div>
+            <div class="error">Selecione o tamanho da lâmina de água.</div>
+            <div id="sub-lamina-ha" hidden style="margin-top:12px">
+              <label class="q-label" for="lamina_tamanho_ha">Tamanho médio da lâmina (hectares) <span class="req">*</span></label>
+              <input type="number" id="lamina_tamanho_ha" name="lamina_tamanho_ha" min="1" step="0.1" inputmode="decimal" placeholder="Ex.: 2,5">
+              <div class="error">Informe o tamanho médio da lâmina em hectares (acima de 1 ha).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q" id="q-energia">
+          <span class="q-label">9. Qual é a energia elétrica disponível no local? <span class="req">*</span></span>
+          <div class="options">
+            <label class="radio-pill"><input type="radio" name="energia" value="Rede monofásica" data-score="4">Rede monofásica<small>Atende projetos até 10 ha</small></label>
+            <label class="radio-pill"><input type="radio" name="energia" value="Rede bifásica" data-score="7">Rede bifásica<small>Requer transformador</small></label>
+            <label class="radio-pill"><input type="radio" name="energia" value="Rede trifásica" data-score="10">Rede trifásica<small>Ideal para médio e grande porte</small></label>
+            <label class="radio-pill"><input type="radio" name="energia" value="Não sei, verificar" data-score="0">Não sei, verificar<small>Suporte técnico avaliará</small></label>
+          </div>
+          <div class="error">Selecione a energia disponível.</div>
+          <div class="sub" id="sub-kva" hidden>
+            <label class="q-label" for="kva_transformador">Tamanho do transformador (kVA) <span style="color:var(--muted);font-weight:500">— opcional</span></label>
+            <input type="number" id="kva_transformador" name="kva_transformador" min="0" step="1" inputmode="numeric" placeholder="Ex.: 75">
+          </div>
+          <div class="notice" id="energiaNotice" hidden>
+            <strong>Atenção à compatibilidade elétrica</strong>
+            Para projetos acima de 10 ha, recomendamos rede trifásica. Consulte a concessionária de energia sobre a disponibilidade no local.
+          </div>
+        </div>
+
+        <div class="q" id="q-irriga">
+          <span class="q-label">10. Você já irriga hoje na propriedade? <span class="req">*</span></span>
+          <div class="options three">
+            <label class="radio-pill"><input type="radio" name="irriga_hoje" value="Sim, quero ampliar">Sim, quero ampliar</label>
+            <label class="radio-pill"><input type="radio" name="irriga_hoje" value="Sim, quero trocar">Sim, quero trocar</label>
+            <label class="radio-pill"><input type="radio" name="irriga_hoje" value="Não, 1º projeto">Não, 1º projeto</label>
+          </div>
+          <div class="error">Selecione uma opção.</div>
+        </div>
+
+        <div class="q" id="q-meses">
+          <span class="q-label">11. Em quantos meses do ano você pretende irrigar? <span class="req">*</span></span>
+          <div class="options">
+            <label class="radio-pill"><input type="radio" name="meses_irrigacao" value="1 a 3 meses">1 a 3 meses</label>
+            <label class="radio-pill"><input type="radio" name="meses_irrigacao" value="4 a 6 meses">4 a 6 meses</label>
+            <label class="radio-pill"><input type="radio" name="meses_irrigacao" value="7 a 9 meses">7 a 9 meses</label>
+            <label class="radio-pill"><input type="radio" name="meses_irrigacao" value="10 a 12 meses">10 a 12 meses</label>
+          </div>
+          <div class="error">Selecione por quantos meses pretende irrigar.</div>
+        </div>
+
+        <div class="q" id="q-invest">
+          <span class="q-label">12. Como pretende investir no projeto? <span class="req">*</span></span>
+          <div class="options three">
+            <label class="radio-pill"><input type="radio" name="investimento" value="Recurso próprio">Recurso próprio</label>
+            <label class="radio-pill"><input type="radio" name="investimento" value="Financiamento / Crédito">Financiamento / Crédito</label>
+            <label class="radio-pill"><input type="radio" name="investimento" value="Ainda avaliando">Ainda avaliando</label>
+          </div>
+          <div class="error">Selecione a forma de investimento.</div>
+        </div>
+
+        <div class="q" id="q-disposto">
+          <span class="q-label">13. Você estaria disposto a investir a partir de aproximadamente R$ 20.000 por hectare em um sistema que entrega retorno financeiro do investimento em até 3 anos? <span class="req">*</span></span>
+          <p class="q-help">(O valor pode variar para mais ou para menos conforme configuração, automação e modelo do sistema)</p>
+          <div class="options">
+            <label class="radio-pill"><input type="radio" name="disposto_investir" value="Sim, quero verticalizar" data-score="10">Sim, quero verticalizar</label>
+            <label class="radio-pill"><input type="radio" name="disposto_investir" value="Não faz sentido para mim" data-score="0">Não faz sentido para mim</label>
+          </div>
+          <div class="error">Selecione uma opção.</div>
+          <div class="retention" id="retentionCard" hidden>
+            <p>Em um primeiro momento, R$ 20.000 podem parecer altos. Mas é um investimento que se paga em até 3 anos, e é muito mais barato do que comprar áreas novas e mesmo assim não ter garantia de produtividade. <strong>O custo real é não produzir.</strong></p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="retContinue">Sim, desejo continuar</button>
+              <button type="button" class="btn btn-ghost" id="retExit">Não, desejo encerrar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="q" id="q-prazo">
+          <span class="q-label">14. Quando pretende iniciar a implantação do projeto? <span class="req">*</span></span>
+          <div class="options">
+            <label class="radio-pill"><input type="radio" name="prazo_inicio" value="Imediatamente" data-score="20">Imediatamente</label>
+            <label class="radio-pill"><input type="radio" name="prazo_inicio" value="Nos próximos 3 meses" data-score="14">Nos próximos 3 meses</label>
+            <label class="radio-pill"><input type="radio" name="prazo_inicio" value="Em até 6 meses" data-score="8">Em até 6 meses</label>
+            <label class="radio-pill"><input type="radio" name="prazo_inicio" value="Ainda pesquisando" data-score="4">Ainda pesquisando</label>
+          </div>
+          <div class="error">Selecione quando pretende iniciar.</div>
+        </div>
+      </section>
+
+      <!-- ETAPA 3 -->
+      <section id="step3" class="step" hidden>
+        <h2 class="step-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          Etapa 3: Informações de Contato
+        </h2>
+        <p class="privacy">Seus dados serão utilizados exclusivamente pelos engenheiros agrônomos da Aquasolo para apresentar o laudo e a proposta técnica personalizada para a sua propriedade.</p>
+
+        <div class="q" id="q-nome">
+          <label class="q-label" for="lead_nome">Nome Completo <span class="req">*</span></label>
+          <input type="text" id="lead_nome" name="lead_nome" autocomplete="name" placeholder="Seu nome completo">
+          <div class="error">Informe seu nome completo (mínimo de 3 caracteres).</div>
+        </div>
+        <div class="q" id="q-telefone">
+          <label class="q-label" for="lead_telefone">Telefone / WhatsApp <span class="req">*</span></label>
+          <input type="tel" id="lead_telefone" name="lead_telefone" autocomplete="tel" inputmode="numeric" placeholder="(00) 00000-0000">
+          <div class="error">Informe um telefone válido com DDD (10 ou 11 dígitos).</div>
+        </div>
+        <div class="q" id="q-local">
+          <label class="q-label" for="lead_localizacao">Estado e Cidade (ou CEP da propriedade) <span class="req">*</span></label>
+          <input type="text" id="lead_localizacao" name="lead_localizacao" placeholder="Ex.: Rio Verde - GO">
+          <div class="error">Informe o estado e a cidade (ou o CEP) da propriedade.</div>
+        </div>
+      </section>
+
+      <div class="nav" id="navBar">
+        <button type="button" class="btn btn-ghost" id="btnBack" hidden>Voltar</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" id="btnNext">Avançar</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmit" hidden>Calcular Qualificação e Concluir</button>
+      </div>
+    </form>
+
+    <!-- RESULTADO -->
+    <section id="resultView" hidden>
+      <div class="result-hero" id="resultHero">
+        <span class="temp-badge" id="rBadge"></span>
+        <h2 id="rTitle"></h2>
+        <p class="action" id="rAction"></p>
+        <div class="score">Pontuação Técnica de Viabilidade: <b id="rScore"></b> / 100 pontos</div>
+      </div>
+      <div class="notice" id="goldenNotice" hidden>
+        <strong>Regra de Ouro aplicada</strong>
+        A pontuação seria suficiente para Lead Quente, mas a garantia de água não foi confirmada. O lead foi classificado como Morno até a validação da vazão disponível.
+      </div>
+      <div class="r-section">
+        <h3>Resumo da propriedade</h3>
+        <div class="summary-grid" id="rSummary"></div>
+      </div>
+      <div class="r-section">
+        <h3>Composição da pontuação</h3>
+        <div id="rBreakdown"></div>
+      </div>
+      <div class="r-section">
+        <h3>Recomendação</h3>
+        <div class="reco" id="rReco"></div>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="btn btn-whats" id="btnWhats">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+          Enviar Resumo para o WhatsApp Aquasolo
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnPrint">Imprimir / Salvar em PDF</button>
+        <button type="button" class="btn btn-ghost" id="btnReset">Novo Preenchimento</button>
+      </div>
+    </section>
+
+    <!-- ENCERRADO -->
+    <section id="farewellView" class="farewell" hidden>
+      <div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h2>Cadastro Encerrado</h2>
+      <p>Entendemos. Obrigado pelo seu tempo! Se mudar de ideia, estaremos à disposição.</p>
+      <button type="button" class="btn btn-primary" id="btnRestart">Reiniciar Formulário</button>
+    </section>
+
+  </div>
+</main>
+<div class="footer">© Aquasolo Irrigação · Irrigação inteligente para o campo</div>
+
+<script>
+(function(){
+  // ===== CONFIGURAÇÃO =====
+  // Número comercial da Aquasolo no formato internacional, só dígitos (ex.: '5564999999999').
+  // Vazio = o WhatsApp abre para o usuário escolher o contato.
+  var WHATSAPP_NUMBER = '';
+  var FORM_VERSION = '1.0';
+
+  var IMPACT_FRASES = {
+    'Pecuária': 'Você está prestes a produzir mais de R$ 45.000 brutos por hectare',
+    'Grãos': 'Você está prestes a garantir e produzir 40% a mais por safra',
+    'Feno': 'Com até 6 cortes e produzindo mais de 80 toneladas média ano por ha, você está ganhando mais de R$ 25.000 líquidos por ha'
+  };
+  var HECTARES_INFO = {
+    '5-10':  {sistema:'Aspersão em malha', dia:'250 a 500 m³/dia', mes:'7.500 a 15.000 m³/mês'},
+    '10-20': {sistema:'Aspersão, pivô ou carretel', dia:'500 a 1.000 m³/dia', mes:'15.000 a 30.000 m³/mês'},
+    '20-30': {sistema:'Aspersão, pivô ou carretel', dia:'1.000 a 1.500 m³/dia', mes:'30.000 a 45.000 m³/mês'},
+    '30-40': {sistema:'Aspersão, pivô ou carretel', dia:'1.500 a 2.000 m³/dia', mes:'45.000 a 60.000 m³/mês'},
+    '40+':   {sistema:'Pivô central ou carretel de alta vazão', dia:'Acima de 2.000 m³/dia', mes:'Acima de 60.000 m³/mês'}
+  };
+
+  var $ = function(s){return document.querySelector(s)};
+  var form = $('#leadForm');
+  var state = {step:1, impactPending:false, impactAccepted:false, retentionPending:false, retentionAccepted:null, utm:{}};
+
+  // UTMs da URL (para atribuição da campanha)
+  try{
+    var qs = new URLSearchParams(location.search);
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(qs.get(k)) state.utm[k]=qs.get(k); });
+  }catch(e){}
+
+  function val(name){
+    var el = form.querySelector('input[name="'+name+'"]:checked');
+    if(el) return el.value;
+    var t = form.querySelector('input[name="'+name+'"]:not([type=radio])');
+    return t ? t.value.trim() : '';
+  }
+  function score(name){
+    var el = form.querySelector('input[name="'+name+'"]:checked');
+    return el && el.dataset.score ? Number(el.dataset.score) : 0;
+  }
+  function clearRadios(name){ form.querySelectorAll('input[name="'+name+'"]').forEach(function(i){i.checked=false}); }
+  function show(id, on){ var el=document.getElementById(id); if(el) el.hidden=!on; }
+  function fmt(n){ return Math.round(n).toLocaleString('pt-BR'); }
+  function setErr(id, on){ var el=document.getElementById(id); if(el) el.classList.toggle('has-error', !!on); return !on; }
+
+  // ===== Etapa 1: atividade =====
+  function setStep1Locked(locked){ $('#step1Rest').classList.toggle('locked', locked); $('#btnNext').disabled = locked; }
+  function handleAtividadeChange(){
+    var a = val('atividade');
+    ['sub_pecuaria','sub_graos','sub_fertirrigacao'].forEach(clearRadios);
+    show('sub-pecuaria',false); show('sub-graos',false); show('sub-fertirrigacao',false);
+    state.impactAccepted = false;
+    if(IMPACT_FRASES[a]){
+      $('#impactPhrase').textContent = IMPACT_FRASES[a];
+      show('impactCard', true); state.impactPending = true; setStep1Locked(true);
+    } else {
+      show('impactCard', false); state.impactPending = false; setStep1Locked(false);
+      if(a==='Produção animal c/ fertirrigação') show('sub-fertirrigacao', true);
+    }
+    setErr('q-atividade', false);
+  }
+  function handleImpactContinue(){
+    var a = val('atividade');
+    state.impactPending = false; state.impactAccepted = true;
+    show('impactCard', false); setStep1Locked(false);
+    if(a==='Pecuária') show('sub-pecuaria', true);
+    else if(a==='Grãos') show('sub-graos', true);
+    else if(a==='Feno') { var t=$('#tamanho_total'); t.focus({preventScroll:true}); $('#q-tamanho').scrollIntoView({behavior:'smooth',block:'center'}); }
+  }
+
+  // ===== Hectares e aviso hídrico =====
+  function handleHectaresSelect(){
+    var f = val('hectares_faixa');
+    show('sub-hectares', f==='40+');
+    if(f!=='40+') $('#hectares_exatos').value='';
+    renderWater(); checkEnergiaCompatibility(); setErr('q-hectares', false);
+  }
+  function recalcCustomVazao(){ renderWater(); }
+  function renderWater(){
+    var f = val('hectares_faixa'); if(!f){ show('waterBox',false); return; }
+    var info = HECTARES_INFO[f];
+    $('#wSistema').textContent = info.sistema;
+    var ex = parseFloat($('#hectares_exatos').value);
+    if(f==='40+' && ex>0){
+      $('#wDia').textContent = fmt(ex*50)+' m³/dia';
+      $('#wMes').textContent = fmt(ex*1500)+' m³/mês';
+    } else { $('#wDia').textContent = info.dia; $('#wMes').textContent = info.mes; }
+    show('waterBox', true);
+  }
+
+  // ===== Fonte de água =====
+  function handleFonteChange(){
+    var f = val('fonte_agua');
+    show('sub-poco', f==='Poço artesiano'); if(f!=='Poço artesiano') clearRadios('vazao_poco');
+    show('sub-acude', f==='Represa ou açude');
+    if(f!=='Represa ou açude'){ clearRadios('lamina_acude'); $('#lamina_tamanho_ha').value=''; show('sub-lamina-ha',false); }
+    setErr('q-fonte', false);
+  }
+  function handleLaminaChange(){
+    var big = val('lamina_acude')==='Maior que 1 hectare';
+    show('sub-lamina-ha', big); if(!big) $('#lamina_tamanho_ha').value='';
+  }
+
+  // ===== Energia =====
+  function handleEnergiaChange(){
+    var e = val('energia');
+    var needKva = (e==='Rede bifásica' || e==='Rede trifásica');
+    show('sub-kva', needKva); if(!needKva) $('#kva_transformador').value='';
+    checkEnergiaCompatibility(); setErr('q-energia', false);
+  }
+  function checkEnergiaCompatibility(){
+    var f = val('hectares_faixa'), e = val('energia');
+    show('energiaNotice', !!(f && e && f!=='5-10' && e!=='Rede trifásica'));
+  }
+
+  // ===== Disposição a investir / retenção =====
+  function setPrazoLocked(l){ $('#q-prazo').classList.toggle('locked', l); $('#btnNext').disabled = l; }
+  function handleDispostoInvestir(){
+    var d = val('disposto_investir');
+    if(d==='Não faz sentido para mim'){
+      state.retentionPending = true; state.retentionAccepted = null;
+      show('retentionCard', true); setPrazoLocked(true);
+    } else {
+      state.retentionPending = false; state.retentionAccepted = null;
+      show('retentionCard', false); setPrazoLocked(false);
+    }
+    setErr('q-disposto', false);
+  }
+  function handleRetentionDecision(cont){
+    if(cont){
+      state.retentionPending = false; state.retentionAccepted = true;
+      show('retentionCard', false); setPrazoLocked(false);
+      $('#q-prazo').scrollIntoView({behavior:'smooth', block:'center'});
+    } else {
+      state.retentionAccepted = false;
+      show('leadForm', false); show('progressContainer', false); show('farewellView', true);
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  }
+
+  // ===== Telefone =====
+  function maskPhone(e){
+    var d = e.target.value.replace(/\D/g,'').slice(0,11), o='';
+    if(d.length>0) o='('+d.slice(0,2);
+    if(d.length>=3) o+=') '+(d.length===11 ? d.slice(2,7)+(d.length>7?'-'+d.slice(7):'') : d.slice(2,6)+(d.length>6?'-'+d.slice(6):''));
+    e.target.value=o;
+  }
+
+  // ===== Validação =====
+  function req(qid, name){ return setErr(qid, !val(name)); }
+  function validateStep(n){
+    var ok = true;
+    if(n===1){
+      ok = req('q-atividade','atividade') && ok;
+      var a = val('atividade');
+      if(a && state.impactPending){ ok=false; setErr('q-atividade', true); $('#q-atividade .error').textContent='Clique em "Prosseguir" para continuar.'; }
+      else $('#q-atividade .error').textContent='Selecione a principal atividade da propriedade.';
+      if(a==='Pecuária' && !state.impactPending) ok = setErr('sub-pecuaria', !val('sub_pecuaria')) && ok;
+      if(a==='Grãos' && !state.impactPending) ok = setErr('sub-graos', !val('sub_graos')) && ok;
+      if(a==='Produção animal c/ fertirrigação') ok = setErr('sub-fertirrigacao', !val('sub_fertirrigacao')) && ok;
+      var t = parseFloat(val('tamanho_total')); ok = setErr('q-tamanho', !(t>0)) && ok;
+      ok = req('q-posse','posse_area') && ok;
+      ok = req('q-hectares','hectares_faixa') && ok;
+      if(val('hectares_faixa')==='40+'){ var h=parseFloat(val('hectares_exatos')); ok = setErr('sub-hectares', !(h>40)) && ok; }
+      ok = req('q-garantia','garantia_agua') && ok;
+      ok = req('q-objetivo','objetivo_fertirrigacao') && ok;
+      ok = req('q-separador','separador_solidos') && ok;
+    }
+    if(n===2){
+      ok = req('q-fonte','fonte_agua') && ok;
+      var f = val('fonte_agua');
+      if(f==='Poço artesiano') ok = setErr('sub-poco', !val('vazao_poco')) && ok;
+      if(f==='Represa ou açude'){
+        ok = setErr('sub-acude', !val('lamina_acude')) && ok;
+        if(val('lamina_acude')==='Maior que 1 hectare'){ var l=parseFloat(val('lamina_tamanho_ha')); ok = setErr('sub-lamina-ha', !(l>1)) && ok; }
+      }
+      ok = req('q-energia','energia') && ok;
+      ok = req('q-irriga','irriga_hoje') && ok;
+      ok = req('q-meses','meses_irrigacao') && ok;
+      ok = req('q-invest','investimento') && ok;
+      ok = req('q-disposto','disposto_investir') && ok;
+      if(state.retentionPending) ok=false;
+      ok = req('q-prazo','prazo_inicio') && ok;
+    }
+    if(n===3){
+      ok = setErr('q-nome', val('lead_nome').length<3) && ok;
+      var digits = val('lead_telefone').replace(/\D/g,'');
+      ok = setErr('q-telefone', !(digits.length===10 || digits.length===11)) && ok;
+      ok = setErr('q-local', val('lead_localizacao').length<2) && ok;
+    }
+    if(!ok){
+      var first = document.querySelector('#step'+n+' .has-error');
+      if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+    return ok;
+  }
+
+  // ===== Navegação =====
+  function setStep(n){
+    state.step = n;
+    [1,2,3].forEach(function(i){ show('step'+i, i===n); });
+    $('#progressBar').style.width = ({1:'33.3%',2:'66.6%',3:'100%'})[n];
+    document.querySelectorAll('.step-label').forEach(function(el){
+      var s = Number(el.dataset.step);
+      el.classList.toggle('active', s===n); el.classList.toggle('done', s<n);
+    });
+    $('#btnBack').hidden = n===1;
+    $('#btnNext').hidden = n===3;
+    $('#btnSubmit').hidden = n!==3;
+    $('#btnNext').disabled = (n===1 && state.impactPending) || (n===2 && state.retentionPending);
+    $('.main-card').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  // ===== Pontuação e resultado =====
+  function hectaresLabel(){
+    var f=val('hectares_faixa');
+    if(f==='40+') return (val('hectares_exatos')||'40+')+' ha';
+    return f ? f.replace('-',' a ')+' ha' : '—';
+  }
+  function collect(){
+    var keys=['atividade','sub_pecuaria','sub_graos','sub_fertirrigacao','tamanho_total','posse_area','hectares_faixa','hectares_exatos','garantia_agua','objetivo_fertirrigacao','separador_solidos','fonte_agua','vazao_poco','lamina_acude','lamina_tamanho_ha','energia','kva_transformador','irriga_hoje','meses_irrigacao','investimento','disposto_investir','prazo_inicio','lead_nome','lead_telefone','lead_localizacao'];
+    var o={}; keys.forEach(function(k){o[k]=val(k)}); return o;
+  }
+  function submitLead(e){
+    e.preventDefault();
+    if(!validateStep(3)) return;
+    var parts = [
+      {k:'Prazo', v:score('prazo_inicio'), max:20},
+      {k:'Fonte de água', v:score('fonte_agua'), max:15},
+      {k:'Garantia de água', v:score('garantia_agua'), max:15},
+      {k:'Posse da área', v:score('posse_area'), max:15},
+      {k:'Hectares', v:score('hectares_faixa'), max:15},
+      {k:'Disposição a investir', v:score('disposto_investir'), max:10},
+      {k:'Energia', v:score('energia'), max:10}
+    ];
+    var total = parts.reduce(function(s,p){return s+p.v},0);
+    var aguaOk = val('garantia_agua')==='Sim, tenho a vazão garantida';
+    var temp, golden=false;
+    if(total>=70 && aguaOk) temp='Quente';
+    else if(total>=70){ temp='Morno'; golden=true; }
+    else if(total>=40) temp='Morno';
+    else temp='Frio';
+    state.result = {total:total, temp:temp, golden:golden, parts:parts, data:collect(),
+      energiaAlerta: !$('#energiaNotice').hidden, retencao: state.retentionAccepted, versao: FORM_VERSION, utm: state.utm};
+    renderResult();
+  }
+  function renderResult(){
+    var r = state.result;
+    var cfg = {
+      Quente:{cls:'t-quente', action:'⚡ Ação comercial prioritária: Contatar em até 24 horas!',
+        reco:'Lead com alto potencial e água confirmada. Contatar em até 24 horas, preparar proposta preliminar e agendar visita técnica à propriedade.'},
+      Morno:{cls:'t-morno', action:'Contatar em até 48 horas',
+        reco: r.golden ? 'Pontuação alta, mas a garantia de água ainda não foi confirmada. Contatar em até 48 horas e orientar a validação da vazão disponível antes da proposta.'
+                       : 'Lead com potencial. Contatar em até 48 horas e apoiar o produtor nas pendências técnicas (água, energia e definição do projeto).'},
+      Frio:{cls:'t-frio', action:'Nutrição com conteúdo técnico',
+        reco:'Incluir em nutrição com conteúdo técnico sobre irrigação e retorno do investimento, com ações de reativação ao longo do tempo.'}
+    }[r.temp];
+    $('#resultHero').className = 'result-hero '+cfg.cls;
+    $('#rBadge').textContent = 'Lead '+r.temp;
+    $('#rTitle').textContent = 'Classificação: Lead '+r.temp;
+    $('#rAction').textContent = cfg.action;
+    $('#rScore').textContent = r.total;
+    show('goldenNotice', r.golden);
+    var d = r.data;
+    var sub = d.sub_pecuaria || d.sub_graos || d.sub_fertirrigacao;
+    var fonte = d.fonte_agua + (d.vazao_poco ? ' ('+d.vazao_poco+')' : '') + (d.lamina_acude ? ' ('+d.lamina_acude+(d.lamina_tamanho_ha?': '+d.lamina_tamanho_ha+' ha':'')+')' : '');
+    var energia = d.energia + (d.kva_transformador ? ' ('+d.kva_transformador+' kVA)' : '');
+    var rows = [
+      ['Produtor', d.lead_nome], ['Localização', d.lead_localizacao],
+      ['Atividade', d.atividade + (sub ? ' – '+sub : '')], ['Tamanho total', d.tamanho_total+' ha'],
+      ['Área a irrigar', hectaresLabel()], ['Posse da área', d.posse_area],
+      ['Fonte de água', fonte], ['Garantia de água', d.garantia_agua],
+      ['Energia', energia], ['Irrigação atual', d.irriga_hoje],
+      ['Meses de irrigação', d.meses_irrigacao], ['Prazo', d.prazo_inicio]
+    ];
+    var g = $('#rSummary'); g.innerHTML='';
+    rows.forEach(function(rw){ var div=document.createElement('div'); var s=document.createElement('span'); s.textContent=rw[0]; var b=document.createElement('strong'); b.textContent=rw[1]||'—'; div.appendChild(s); div.appendChild(b); g.appendChild(div); });
+    var bd = $('#rBreakdown'); bd.innerHTML='';
+    r.parts.forEach(function(p){
+      var row=document.createElement('div'); row.className='score-row';
+      row.innerHTML='<span></span><div class="bar"><i></i></div><b></b>';
+      row.children[0].textContent=p.k; row.querySelector('i').style.width=(p.v/p.max*100)+'%'; row.children[2].textContent=p.v+'/'+p.max;
+      bd.appendChild(row);
+    });
+    $('#rReco').textContent = cfg.reco;
+    show('leadForm', false); show('progressContainer', false); show('resultView', true);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function sendToWhatsApp(){
+    var r = state.result, d = r.data;
+    var sub = d.sub_pecuaria || d.sub_graos || d.sub_fertirrigacao;
+    var L = [
+      '*Formulário de Qualificação - Aquasolo*',
+      '',
+      '*Classificação:* Lead '+r.temp+' ('+r.total+'/100 pontos)'+(r.golden?' – Regra de Ouro aplicada':''),
+      '',
+      '*Nome:* '+d.lead_nome,
+      '*Telefone:* '+d.lead_telefone,
+      '*Localização:* '+d.lead_localizacao,
+      '',
+      '*Atividade:* '+d.atividade+(sub?' – '+sub:''),
+      '*Tamanho total:* '+d.tamanho_total+' ha',
+      '*Posse da área:* '+d.posse_area,
+      '*Área a irrigar:* '+hectaresLabel(),
+      '*Garantia de água:* '+d.garantia_agua,
+      '*Objetivo fertirrigação:* '+d.objetivo_fertirrigacao,
+      '*Separador de sólidos:* '+d.separador_solidos,
+      '*Fonte de água:* '+d.fonte_agua+(d.vazao_poco?' ('+d.vazao_poco+')':'')+(d.lamina_acude?' ('+d.lamina_acude+(d.lamina_tamanho_ha?': '+d.lamina_tamanho_ha+' ha':'')+')':''),
+      '*Energia:* '+d.energia+(d.kva_transformador?' ('+d.kva_transformador+' kVA)':''),
+      '*Irriga hoje:* '+d.irriga_hoje,
+      '*Meses de irrigação:* '+d.meses_irrigacao,
+      '*Investimento:* '+d.investimento,
+      '*Disposto a investir:* '+d.disposto_investir+(r.retencao?' (continuou após retenção)':''),
+      '*Prazo de início:* '+d.prazo_inicio
+    ];
+    if(r.utm && r.utm.utm_campaign) L.push('', '_Origem: '+[r.utm.utm_source,r.utm.utm_campaign,r.utm.utm_content].filter(Boolean).join(' / ')+'_');
+    var url = 'https://wa.me/'+(WHATSAPP_NUMBER||'')+'?text='+encodeURIComponent(L.join('\n'));
+    var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function resetForm(){
+    form.reset();
+    state.impactPending=false; state.impactAccepted=false; state.retentionPending=false; state.retentionAccepted=null; state.result=null;
+    ['impactCard','sub-pecuaria','sub-graos','sub-fertirrigacao','sub-hectares','waterBox','sub-poco','sub-acude','sub-lamina-ha','sub-kva','energiaNotice','retentionCard','resultView','farewellView'].forEach(function(id){show(id,false)});
+    document.querySelectorAll('.has-error').forEach(function(el){el.classList.remove('has-error')});
+    setStep1Locked(false); $('#q-prazo').classList.remove('locked');
+    show('leadForm', true); show('progressContainer', true);
+    setStep(1);
+  }
+
+  // ===== Eventos =====
+  form.addEventListener('change', function(e){
+    var n = e.target.name;
+    if(n==='atividade') handleAtividadeChange();
+    else if(n==='hectares_faixa') handleHectaresSelect();
+    else if(n==='fonte_agua') handleFonteChange();
+    else if(n==='lamina_acude') handleLaminaChange();
+    else if(n==='energia') handleEnergiaChange();
+    else if(n==='disposto_investir') handleDispostoInvestir();
+    else { var q=e.target.closest('.sub, .q'); if(q) q.classList.remove('has-error'); }
+  });
+  form.addEventListener('input', function(e){
+    if(e.target.id==='hectares_exatos') recalcCustomVazao();
+    if(e.target.id==='lead_telefone') maskPhone(e);
+    var q=e.target.closest('.sub, .q'); if(q) q.classList.remove('has-error');
+  });
+  $('#impactContinue').addEventListener('click', handleImpactContinue);
+  $('#retContinue').addEventListener('click', function(){handleRetentionDecision(true)});
+  $('#retExit').addEventListener('click', function(){handleRetentionDecision(false)});
+  $('#btnNext').addEventListener('click', function(){ if(validateStep(state.step)) setStep(state.step+1); });
+  $('#btnBack').addEventListener('click', function(){ setStep(state.step-1); });
+  form.addEventListener('submit', submitLead);
+  $('#btnWhats').addEventListener('click', sendToWhatsApp);
+  $('#btnPrint').addEventListener('click', function(){ try{ window.print(); }catch(e){} });
+  $('#btnReset').addEventListener('click', resetForm);
+  $('#btnRestart').addEventListener('click', resetForm);
+})();
+</script>
+
+</body>
+</html>
